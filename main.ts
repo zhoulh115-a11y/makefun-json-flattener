@@ -58,10 +58,19 @@ for (const cells of flatRows) {
 const columns = Array.from(colSet).sort();
 
 function csvField(s) {
-  if (s.includes(",") || s.includes('"') || s.includes("\n") || s.includes("\r")) {
-    return '"' + s.replace(/"/g, '""') + '"';
+  // Quote exactly when the field holds a comma, a double quote, LF or
+  // CR; scanning once for any of those four characters is the fast path
+  // for the common unquoted case.
+  let needsQuote = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "," || ch === '"' || ch === "\n" || ch === "\r") {
+      needsQuote = true;
+      break;
+    }
   }
-  return s;
+  if (!needsQuote) return s;
+  return '"' + s.replace(/"/g, '""') + '"';
 }
 
 const lines = [];
